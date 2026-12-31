@@ -1,0 +1,113 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background-color: #4d1414;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.page-frame {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.page-frame.is-active {
+  z-index: 2;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.page-frame.is-hidden {
+  z-index: 1;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.page-frame.no-transition {
+  transition: none !important;
+}
+.page-frame.fast-transition {
+  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.fade-out {
+  opacity: 0;
+}
+
+.slide-to-bottom {
+  transform: translateY(100%);
+}
+
+.slide-to-top {
+  transform: translateY(-100%);
+}
+/* Mini Music Bar di pojok kanan bawah */
+.music-bar {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(107, 27, 27, 0.2);
+  border-radius: 999px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease, opacity 0.3s ease;
+}
+
+.music-bar:hover {
+  transform: translateY(-2px);
+}
+
+.music-btn {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background-color: #a8423f;
+  color: #ffffff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  font-size: 13px;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.music-btn:hover {
+  background-color: #6b1b1b;
+  transform: scale(1.08);
+}
+
+.music-btn:active {
+  transform: scale(0.95);
+}
+
+.music-status {
+  font-size: 12px;
+  font-weight: 700;
+  color: #6b1b1b;
+  margin: 0 4px;
+  user-select: none;
+  min-width: 54px;
+  text-align: center;
+}
+
+.volume-slider {
+  width: 60px;
+  accent-color: #a8423f;
+  cursor: pointer;
+}
