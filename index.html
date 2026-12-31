@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>For You</title>
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+  <!-- Lagu latar -->
+  <audio id="bgm" src="music.mp3" loop></audio>
+
+  <!-- 2 Bingkai halaman supaya bisa transisi slide nyambung tanpa jeda -->
+  <iframe id="frame-a" class="page-frame is-active" src="page1.html"></iframe>
+  <iframe id="frame-b" class="page-frame is-hidden" src="about:blank"></iframe>
+
+  <!-- Mini Music Bar -->
+  <div class="music-bar">
+    <button class="music-btn" id="play-pause-btn" title="Play / Pause">▶</button>
+    <button class="music-btn" id="stop-btn" title="Stop">■</button>
+    <span class="music-status" id="music-status">Paused</span>
+    <button class="music-btn" id="mute-btn" title="Mute / Unmute">🔊</button>
+    <input type="range" class="volume-slider" id="volume-slider" min="0" max="1" step="0.05" value="1" title="Volume">
+  </div>
+
+  <script src="index.js"></script>
+</body>
+</html>
