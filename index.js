@@ -185,3 +185,27 @@ window.addEventListener("message", (event) => {
     navigateTo(data.goTo, data.transition || "fade");
   }
 });
+
+window.addEventListener("load", () => {
+  const preloadImages = [
+    "bg-page3.png",
+    "front-mail.png",
+    "back-mail.png",
+    "hydrant.png",
+    "browser.png",
+    "camera.png",
+    "bunga1.png", "bunga2.png", "bunga3.png",
+    "bunga4.png", "bunga5.png", "bunga6.png",
+    "disc.png",
+    "airmail-paper.png",
+    "corner-flower.png"
+  ];
+
+  // Mulai unduh diam-diam 1,5 detik setelah halaman pertama tampil
+  setTimeout(() => {
+    preloadImages.forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
+  }, 1500);
+});

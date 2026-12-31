@@ -1,22 +1,80 @@
 // =========================================================
-// DAFTAR GAMBAR BUNGA PNG KAMU (Ganti/tambah sesuai nama file di foldermu)
+// DAFTAR GAMBAR BUNGA PNG KAMU (Pastikan huruf besar/kecil sama persis dengan di GitHub!)
 // =========================================================
 const FLOWER_IMAGES = [
   "bunga1.png",
   "bunga2.png",
   "bunga3.png",
   "bunga4.png",
-  "bunga5.png"
+  "bunga5.png",
+  "bunga6.png"
+];
+
+// Aset Page 4 ikut di-preload diam-diam supaya pas pindah tidak telat muncul
+const NEXT_PAGE_ASSETS = [
+  "disc.png",
+  "airmail-paper.png",
+  "corner-flower.png"
 ];
 
 const NEXT_PAGE = "page4.html";
 const BLOOM_DURATION = 2200; // Lama spiral mekar mengisi layar (ms)
-const HOLD_BEFORE_FADE = 650; // Jeda sebentar saat layar sudah penuh bunga sebelum fade (ms)
+const HOLD_BEFORE_FADE = 650; // Jeda saat layar sudah penuh bunga sebelum fade (ms)
 
-// Preload semua gambar bunga sejak awal supaya animasi mekar 100% mulus
-FLOWER_IMAGES.forEach((src) => {
-  const preloadImg = new Image();
-  preloadImg.src = src;
+// Simpan URL siap pakai (Blob URL di memori agar tidak request ulang ke server Vercel)
+const readyFlowerUrls = [...FLOWER_IMAGES];
+const preloadedFlowerCache = [];
+
+async function preloadSingleFlower(src, index) {
+  let finalSrc = src;
+
+  // Unduh sekali ke memori browser agar 200+ kelopak tampil instan tanpa delay jaringan
+  try {
+    const res = await fetch(src, { cache: "force-cache" });
+    if (res.ok) {
+      const blob = await res.blob();
+      finalSrc = URL.createObjectURL(blob);
+      readyFlowerUrls[index] = finalSrc;
+    }
+  } catch (_) {
+    // Fallback otomatis ke path biasa jika dibuka lokal via file://
+  }
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.decoding = "sync";
+    img.src = finalSrc;
+
+    const finish = () => {
+      if (img.decode) {
+        img.decode().then(resolve).catch(resolve);
+      } else {
+        resolve();
+      }
+    };
+
+    if (img.complete) {
+      finish();
+    } else {
+      img.onload = finish;
+      img.onerror = resolve;
+    }
+
+    preloadedFlowerCache.push(img);
+  });
+}
+
+// Jalankan preload segera saat Page 3 dibuka
+const flowersReady = Promise.all(
+  FLOWER_IMAGES.map((src, idx) => preloadSingleFlower(src, idx))
+);
+
+// Preload ringan aset Page 4 di background
+window.addEventListener("load", () => {
+  NEXT_PAGE_ASSETS.forEach((src) => {
+    const img = new Image();
+    img.src = src;
+  });
 });
 
 const progressBar = document.getElementById("progress-bar");
@@ -119,7 +177,13 @@ function getMailStartTransform() {
 }
 
 // 6. Buat & jalankan efek bunga mekar spiral penuh & rapat menutup seluruh layar
-function startFlowerSpiralBloom() {
+async function startFlowerSpiralBloom() {
+  // Tunggu semua gambar bunga benar-benar terunduh & siap gambar (maks tunggu 4 detik)
+  await Promise.race([
+    flowersReady,
+    new Promise((resolve) => setTimeout(resolve, 4000))
+  ]);
+
   flowerVortex.innerHTML = "";
   envelopeStage.classList.add("is-blooming");
   flowerVortex.classList.add("is-spinning");
@@ -146,7 +210,7 @@ function startFlowerSpiralBloom() {
     });
   }
 
-  // Titik spiral Golden Angle jauh lebih padat (260 titik)
+  // Titik spiral Golden Angle padat (260 titik)
   const goldenAngle = 137.508 * (Math.PI / 180);
   const totalSamples = 260;
   const points = [];
@@ -169,15 +233,17 @@ function startFlowerSpiralBloom() {
   const flowerNodes = [];
 
   points.forEach((pt, idx) => {
-    let imgIndex = Math.floor(Math.random() * FLOWER_IMAGES.length);
-    if (FLOWER_IMAGES.length > 1 && imgIndex === lastImgIndex) {
-      imgIndex = (imgIndex + 1) % FLOWER_IMAGES.length;
+    let imgIndex = Math.floor(Math.random() * readyFlowerUrls.length);
+    if (readyFlowerUrls.length > 1 && imgIndex === lastImgIndex) {
+      imgIndex = (imgIndex + 1) % readyFlowerUrls.length;
     }
     lastImgIndex = imgIndex;
 
     const img = document.createElement("img");
-    img.src = FLOWER_IMAGES[imgIndex];
+    img.src = readyFlowerUrls[imgIndex];
     img.alt = "";
+    img.loading = "eager";
+    img.decoding = "sync";
     img.className = "flower-item";
 
     // Ukuran minimum dinaikkan biar tidak ada lubang kecil di tengah
@@ -201,19 +267,25 @@ function startFlowerSpiralBloom() {
 
   flowerVortex.appendChild(fragment);
 
-  flowerNodes.forEach((node, idx) => {
-    const ratio = idx / Math.max(flowerNodes.length - 1, 1);
-    const delay = Math.round(Math.pow(ratio, 0.88) * BLOOM_DURATION);
-    setTimeout(() => {
-      node.classList.add("is-bloomed");
-    }, delay);
-  });
+  // Pastikan posisi awal sudah terbaca browser sebelum mulai animasi mekar
+  void flowerVortex.offsetWidth;
 
-  setTimeout(() => {
-    goToPage(NEXT_PAGE, "fade");
-  }, BLOOM_DURATION + 850 + HOLD_BEFORE_FADE);
+  requestAnimationFrame(() => {
+    flowerNodes.forEach((node, idx) => {
+      const ratio = idx / Math.max(flowerNodes.length - 1, 1);
+      const delay = Math.round(Math.pow(ratio, 0.88) * BLOOM_DURATION);
+      setTimeout(() => {
+        node.classList.add("is-bloomed");
+      }, delay);
+    });
+
+    setTimeout(() => {
+      goToPage(NEXT_PAGE, "fade");
+    }, BLOOM_DURATION + 850 + HOLD_BEFORE_FADE);
+  });
 }
-// 7. Jalankan rangkaian: scrapbook fade-out -> amplop ke tengah -> bunga spiral mekar
+
+// 7. Jalankan rangkaian: scrapbook gelap -> amplop ke tengah -> bunga spiral mekar
 function startEnvelopeToFlowers() {
   if (isAnimatingTransition || isLeaving) return;
   isAnimatingTransition = true;
