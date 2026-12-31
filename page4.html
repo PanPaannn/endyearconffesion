@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Note For You</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Lora:ital,wght@0,500;1,500&family=Patrick+Hand&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="page4.css">
+</head>
+<body>
+
+  <!-- Piringan hitam berputar di pojok kiri bawah -->
+  <div class="vinyl-wrapper">
+    <img src="disc.png" alt="Vinyl Disc" class="vinyl-disc">
+  </div>
+
+  <!-- Bunga dekorasi di pojok kanan atas -->
+  <div class="flower-corner">
+    <img src="corner-flower.png" alt="" class="flower-img">
+  </div>
+
+  <main class="scene" id="scene">
+    <div class="letter-stage" id="letter-stage">
+
+      <!-- LAYER 1: Alas Gingham -->
+      <div class="gingham-card" id="gingham-card"></div>
+
+      <!-- LAYER 2: Kertas Lembar 1 (tetap di bawah saat Lembar 2 datang) -->
+      <div class="mail-card mail-card-1" id="mail-card-1">
+        <img src="airmail-paper.png" alt="Airmail Letter 1" class="mail-bg">
+        <div class="mail-text">
+          <p>
+            jujur, im just really grateful bisa hidup di waktu yg sama dan kenal kamu. makasih juga ya waktu itu kamu sampai khawatir dan misscall2 aku, padahal you really didnt have to do that. i know my first impression to you in the past is already worst than ever. i know it will never change your perception of me. even now. other than that honestly, knowing you really made me change so much about myself, and im so grateful our paths crossed
+          </p>
+        </div>
+      </div>
+
+      <!-- LAYER 3: Kertas Lembar 2 (dilempar menumpuk di atas Lembar 1) -->
+      <div class="mail-card mail-card-2" id="mail-card-2">
+        <img src="airmail-paper.png" alt="Airmail Letter 2" class="mail-bg">
+        <div class="mail-text">
+          <p>
+            at the same time, im really sorry if my feelings for you sometimes felt a bit too "loud" and too much. iknow im the problem with everything i did, and how much i put on the table, i never really asked whether you were feeling okay with it or not. jujur, pas kita nonton bareng waktu itu pun i still felt a distance between us, and im sorry if my actions made things feel awkward for you
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Navigasi bawah -->
+    <div class="controls" id="controls">
+      <button class="nav-btn prev-btn" id="prev-btn">← kembali</button>
+      <button class="nav-btn next-btn" id="next-btn">lembar berikutnya →</button>
+    </div>
+  </main>
+
+  <script src="page4.js"></script>
+</body>
+</html>

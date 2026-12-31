@@ -1,0 +1,139 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  height: 100vh;
+  width: 100vw;
+  background-color: #6b1b1b;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  position: relative;
+  font-family: "Courier Prime", "Courier New", monospace;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle, transparent 42%, rgba(40, 7, 7, 0.55) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Panel kotak-kotak kiri & kanan */
+.side-panel {
+  position: fixed;
+  top: 0;
+  height: 100vh;
+  width: auto;
+  pointer-events: none;
+  z-index: 1;
+  box-shadow: #000;
+  transition: transform 1.8s cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.left-panel {
+  left: 0;
+}
+
+.right-panel {
+  right: 0;
+}
+
+/* Animasi slide out */
+.slide-out-left {
+  transform: translateX(-110%);
+}
+
+.slide-out-right {
+  transform: translateX(110%);
+}
+
+/* Wadah gambar browser */
+.browser-wrapper {
+  position: relative;
+  z-index: 2;
+  width: clamp(320px, 55vw, 860px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: transform 0.4s ease, opacity 0.6s ease;
+}
+
+.browser-wrapper:hover {
+  transform: translateY(-6px) scale(1.01);
+}
+
+.browser-wrapper.hide-browser {
+  opacity: 0;
+  transform: scale(0.92);
+}
+
+.browser-img {
+  width: 200%;
+  height: auto;
+  display: block;
+  user-select: none;
+  filter: drop-shadow(0 18px 32px rgba(0, 0, 0, 0.38));
+}
+
+/* Tombol "lihat isi" ditaruh di atas gambar browser */
+.open-btn {
+  position: absolute;
+  bottom: 30%; /* Geser angka % ini kalau posisi tombol kurang naik/turun */
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  background-color: #ffffff;
+  border: 3.5px solid #a8423f;
+  border-radius: 999px;
+  padding: 0;
+  padding-right: 48px;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.open-btn:hover {
+  transform: translateX(-50%) scale(1.06);
+  background-color: #a8423f;
+  box-shadow: 0 10px 22px rgba(168, 66, 63, 0.32);
+}
+
+.open-btn:active {
+  transform: translateX(-50%) scale(0.97);
+}
+
+.search-icon {
+  width: 44px;
+  height: 44px;
+  background-color: #a8423f;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: -1px 32px -1px -1px;
+  transition: transform 0.25s ease;
+}
+
+.open-btn:hover .search-icon {
+  transform: rotate(-12deg) scale(1.05);
+}
+
+.btn-text {
+  color: #a8423f;
+  font-family: "Courier Prime", "Courier New", monospace;
+  font-size: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: color 0.25s ease;
+}
+
+.open-btn:hover .btn-text {
+  color: #ffffff;
+}

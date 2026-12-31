@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Letter For You</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="page3.css">
+</head>
+<body>
+
+  <!-- Progress bar scroll di paling atas -->
+  <div class="scroll-progress-track">
+    <div class="scroll-progress-bar" id="progress-bar"></div>
+  </div>
+
+  <!-- Petunjuk scroll -->
+  <div class="scroll-hint" id="scroll-hint">
+    <span>scroll pelan-pelan</span>
+    <span class="arrow-down">↓</span>
+  </div>
+
+  <!-- Efek flash tipis pas stiker kamera diklik -->
+  <div class="camera-flash" id="camera-flash"></div>
+
+  <main class="page-wrapper">
+    <!-- Kanvas utama scrapbook -->
+    <div class="scrapbook-canvas" id="scrapbook-canvas">
+
+      <!-- LAYER 1: Background utama (menentukan tinggi & proporsi kanvas) -->
+      <img src="bg-page3.png" alt="Scrapbook Background" class="scrapbook-bg">
+
+      <!-- LAYER 2A: Kertas Surat (gambarnya saja) -->
+      <div class="layer-item paper-layer">
+        <div class="anim-inner reveal-on-scroll">
+          <img src="paper-letter.png" alt="Letter Paper" class="paper-img">
+        </div>
+      </div>
+
+      <!-- LAYER 2B: Teks Surat (sekarang terpisah sendiri) -->
+      <div class="layer-item text-layer">
+        <div class="letter-text">
+          <p class="para">
+            i just want you to know how rare your presence feels. you're honestly the prettiest girl i've ever seen, in a way that feels completely effortless, beautiful in ways that go beyond what ㅤ the eyes can see. you carry such a kind soul without even trying, dan ya if warmth ever took a human form, i think it would look a lot like you
+          </p>
+
+          <p class="para">
+            there's also something i really admire about seeing you busy dengan duniamu sendiri. honestly every time you said "ada kegiatan", i never felt bothered, i really like when you still prioritize other things. i genuinely appreciate the little things about you, from the way you do your activities, getting good grade, to your smile yg honestly beda dari yg lain, which look so unique and honestly adorable
+          </p>
+
+          <p class="para">
+            i may not have the perfect words, and until now i still dont really know why i admire you this much. and i probably wont ever find the exact words to explain it, i love you for all that you are, all that you have been and all that you will be
+          </p>
+
+          <p class="para">
+            i really hope that i can understand you seperti bahasa baru that i never knew i could speak. learning until i become fluent in you learning every hidden nuance until your silence feels like a conversation. but i know i still need to improve myself in a lot of ways, and im okay taking things slow without expecting anything in return. and i dont want to put any weight on you with how i feel
+          </p>
+
+          <p class="para">
+            tapi yaa one things that i hope kamu ingat, you're someone truly worth appreciating. i hope life treats you gently, your worries become lighter, your dreams slowly turn into reality, and your smile never loses its warmth.
+          </p>
+        </div>
+      </div>
+
+      <!-- LAYER 3: Foto Polaroid (GIF) -->
+      <div class="layer-item photo-layer">
+        <div class="anim-inner reveal-on-scroll hover-photo">
+          <div class="polaroid-item">
+            <img src="photo.gif" alt="Our Photo" class="polaroid-gif">
+          </div>
+        </div>
+      </div>
+
+      <!-- LAYER 4: Stiker Kamera (bisa diklik buat efek flash) -->
+      <div class="layer-item camera-layer" id="camera-sticker" title="klik kameranya!">
+        <div class="anim-inner reveal-on-scroll hover-camera">
+          <img src="camera.png" alt="Camera" class="sticker-img">
+        </div>
+      </div>
+
+      <!-- LAYER 5: Stiker Mail / Amplop -->
+      <div class="layer-item mail-layer">
+        <div class="anim-inner reveal-on-scroll hover-mail">
+          <img src="mail.png" alt="Mail" class="sticker-img">
+        </div>
+      </div>
+
+      <!-- LAYER 6: Stiker Water Hydrant -->
+      <div class="layer-item hydrant-layer">
+        <div class="anim-inner reveal-on-scroll hover-hydrant">
+          <img src="hydrant.png" alt="Water Hydrant" class="sticker-img">
+        </div>
+      </div>
+
+      <!-- LAYER PALING ATAS: Sobekan kertas atas + shadow agar terkesan menimpa -->
+      <img src="top-tear.png" alt="" class="top-tear-overlay">
+
+      <!-- Tombol navigasi di bagian bawah dalam kanvas -->
+      <div class="bottom-nav" id="bottom-nav">
+        <button class="prev-btn" id="prev-btn">← kembali</button>
+        <button class="next-btn" id="next-btn">lanjut →</button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ADEGAN AMPLOP + SPIRAL BUNGA -->
+  <div class="mail-scene-overlay" id="mail-scene-overlay">
+    <div class="mail-backdrop"></div>
+
+    <!-- Amplop yang terbang mulus dari posisi stiker mail di scrapbook -->
+    <div class="envelope-stage" id="envelope-stage">
+      <img src="mail.png" alt="Envelope" class="envelope-img">
+    </div>
+
+    <!-- Wadah spiral bunga yang mekar menutup layar -->
+    <div class="flower-burst-layer" id="flower-burst-layer">
+      <div class="flower-vortex" id="flower-vortex"></div>
+    </div>
+  </div>
+
+  <script src="page3.js"></script>
+</body>
+</html>

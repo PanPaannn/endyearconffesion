@@ -1,0 +1,326 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  position: relative;
+  background-color: #3d0e0e;
+  font-family: "Courier Prime", "Courier New", monospace;
+}
+
+/* Vignette gelap lembut di pinggir layar */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(
+    circle at center,
+    rgba(92, 24, 24, 0.25) 0%,
+    rgba(40, 8, 8, 0.78) 65%,
+    rgba(18, 2, 2, 0.96) 100%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Cahaya keemasan tipis yang bernapas pelan di tengah */
+.warm-glow {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: min(85vw, 680px);
+  height: min(85vw, 680px);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(255, 214, 153, 0.12) 0%,
+    rgba(220, 120, 95, 0.05) 42%,
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: 1;
+  animation: breatheGlow 6.5s ease-in-out infinite;
+}
+
+@keyframes breatheGlow {
+  0%, 100% {
+    opacity: 0.7;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+}
+
+/* =========================================================
+   WARM SPARKLES (Bokeh Naik + Bintang Kecil Berkedip)
+   ========================================================= */
+.sparkles-layer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* 1. Titik cahaya lembut melayang naik */
+.spark-orb {
+  position: absolute;
+  bottom: -16px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 244, 214, 0.95) 0%,
+    rgba(255, 206, 134, 0.55) 45%,
+    rgba(255, 190, 110, 0) 72%
+  );
+  filter: blur(0.4px);
+  animation: floatSpark linear infinite;
+}
+
+@keyframes floatSpark {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.7);
+    opacity: 0;
+  }
+  18% {
+    opacity: var(--max-op, 0.65);
+  }
+  82% {
+    opacity: var(--max-op, 0.65);
+  }
+  100% {
+    transform: translateY(-108vh) translateX(var(--drift, 35px)) scale(1.1);
+    opacity: 0;
+  }
+}
+
+/* 2. Bintang kilau kecil ✦ berkedip pelan di seluruh layar */
+.spark-star {
+  position: absolute;
+  color: #ffe8bd;
+  text-shadow:
+    0 0 8px rgba(255, 224, 166, 0.9),
+    0 0 18px rgba(255, 185, 105, 0.55);
+  user-select: none;
+  opacity: 0;
+  animation: twinkleStar ease-in-out infinite;
+}
+
+@keyframes twinkleStar {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(0.45) rotate(0deg);
+  }
+  50% {
+    opacity: var(--max-op, 0.85);
+    transform: scale(1.08) rotate(25deg);
+  }
+}
+
+/* 3. Percikan kecil saat pengguna menyentuh / klik layar */
+.click-spark {
+  position: fixed;
+  color: #ffebbf;
+  font-size: 13px;
+  pointer-events: none;
+  z-index: 20;
+  text-shadow: 0 0 10px rgba(255, 218, 150, 0.95);
+  animation: popSpark 0.95s ease-out forwards;
+}
+
+@keyframes popSpark {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.2) rotate(45deg);
+  }
+}
+
+/* =========================================================
+   WADAH TEKS PENUTUP (2 TAHAP)
+   ========================================================= */
+.outro-wrapper {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px 20px 105px;
+}
+
+.stage-stack {
+  display: grid;
+  width: min(88vw, 660px);
+  position: relative;
+}
+
+.outro-stage {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 24px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.75s ease, visibility 0.75s ease;
+}
+
+.outro-stage.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.spark-ornament {
+  font-size: 20px;
+  color: rgba(255, 232, 186, 0.85);
+  text-shadow: 0 0 14px rgba(255, 214, 145, 0.75);
+  user-select: none;
+}
+
+.outro-para {
+  font-family: "Patrick Hand", cursive, sans-serif;
+  font-size: clamp(20px, 2.55vw, 27px);
+  line-height: 1.62;
+  color: #fbf4e4;
+  text-shadow: 0 4px 22px rgba(0, 0, 0, 0.5);
+  letter-spacing: 0.25px;
+}
+
+/* Tahap 2 sedikit lebih besar karena kalimatnya lebih singkat */
+.outro-para.outro-large {
+  font-size: clamp(23px, 3.1vw, 32px);
+  line-height: 1.56;
+}
+
+.closing-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.closing-line {
+  width: 60px;
+  height: 1.5px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 232, 186, 0.75),
+    transparent
+  );
+}
+
+.closing-sign {
+  font-family: "Courier Prime", "Courier New", monospace;
+  font-size: 14px;
+  letter-spacing: 2.5px;
+  color: rgba(255, 238, 206, 0.88);
+  text-shadow: 0 0 14px rgba(255, 210, 140, 0.45);
+}
+
+/* Animasi muncul pelan per elemen */
+.reveal-line {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 1.1s ease, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-line.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* =========================================================
+   TOMBOL NAVIGASI BAWAH
+   ========================================================= */
+.controls {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(14px);
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.controls.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.nav-btn {
+  padding: 10px 24px;
+  border-radius: 999px;
+  font-family: "Courier Prime", "Courier New", monospace;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.prev-btn {
+  background: rgba(251, 244, 228, 0.09);
+  backdrop-filter: blur(4px);
+  color: rgba(251, 244, 228, 0.9);
+  border: 1.5px solid rgba(251, 244, 228, 0.48);
+}
+
+.prev-btn:hover {
+  background-color: rgba(251, 244, 228, 0.2);
+  border-color: #fbf4e4;
+  color: #ffffff;
+  transform: scale(1.05);
+}
+
+.next-btn {
+  background-color: #fbf4e4;
+  color: #4f1414;
+  border: 2px solid #fbf4e4;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+}
+
+.next-btn:hover {
+  background-color: #ffe3b3;
+  border-color: #ffe3b3;
+  color: #3d0e0e;
+  transform: scale(1.05);
+}
+
+@media (max-width: 640px) {
+  .outro-wrapper {
+    padding: 20px 18px 130px;
+  }
+
+  .outro-stage {
+    gap: 18px;
+  }
+
+  .controls {
+    bottom: 78px;
+    width: 92%;
+  }
+}

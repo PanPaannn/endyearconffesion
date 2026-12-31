@@ -1,0 +1,655 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  font-family: "Courier Prime", "Courier New", monospace;
+  background-color: #4f1313;
+  background-image:
+    linear-gradient(90deg, rgba(138, 45, 43, 0.3) 50%, transparent 50%),
+    linear-gradient(rgba(138, 45, 43, 0.3) 50%, transparent 50%);
+  background-size: 56px 56px;
+  background-attachment: fixed;
+}
+
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle, transparent 42%, rgba(40, 7, 7, 0.55) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::-webkit-scrollbar {
+  width: 8px;
+}
+
+body::-webkit-scrollbar-track {
+  background: #3a0d0d;
+}
+
+body::-webkit-scrollbar-thumb {
+  background: #b9534f;
+  border-radius: 999px;
+}
+
+/* Progress bar atas */
+.scroll-progress-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  z-index: 100;
+}
+
+.scroll-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: #fbf4e4;
+  transition: width 0.1s ease-out;
+}
+
+/* Petunjuk scroll */
+.scroll-hint {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 20px;
+  background: rgba(58, 13, 13, 0.85);
+  backdrop-filter: blur(6px);
+  color: #fbf4e4;
+  border: 1.5px solid rgba(251, 244, 228, 0.35);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  pointer-events: none;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.scroll-hint.hidden {
+  opacity: 0;
+  transform: translateX(-50%) translateY(14px);
+}
+
+.arrow-down {
+  display: inline-block;
+  animation: bounceDown 1.4s ease-in-out infinite;
+}
+
+@keyframes bounceDown {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+}
+
+/* Efek flash kamera */
+.camera-flash {
+  position: fixed;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 200;
+  transition: opacity 0.45s ease-out;
+}
+
+.camera-flash.flash-active {
+  opacity: 0.75;
+  transition: none;
+}
+
+/* Pembungkus halaman */
+/* Hapus padding & gap bawah biar halaman mentok pas di ujung bawah foto */
+.page-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  gap: 0;
+}
+
+.scrapbook-canvas {
+  position: relative;
+  width: 100%; /* Kalau tetap mau ada pinggiran kanan-kiri sedikit, ganti jadi min(94vw, 820px) */
+  overflow: hidden;
+  border-radius: 0;
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.55);
+  container-type: inline-size;
+}
+
+/* Tombol mengambang di atas bagian bawah foto scrapbook */
+.bottom-nav {
+  position: absolute;
+  bottom: 36px; /* Geser angka ini kalau mau tombolnya agak lebih naik/turun */
+  left: 50%;
+  transform: translateX(-50%) translateY(18px);
+  z-index: 25;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  opacity: 0;
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.bottom-nav.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.next-btn {
+  padding: 12px 34px;
+  background-color: #6b1b1b;
+  color: #fbf4e4;
+  border: 2.5px solid #6b1b1b;
+  border-radius: 999px;
+  font-family: "Courier Prime", "Courier New", monospace;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.next-btn:hover {
+  background-color: #a8423f;
+  border-color: #a8423f;
+  color: #ffffff;
+  transform: scale(1.05);
+}
+
+.top-btn {
+  padding: 10px 22px;
+  background: rgba(251, 244, 228, 0.88);
+  backdrop-filter: blur(4px);
+  color: #6b1b1b;
+  border: 1.5px solid #6b1b1b;
+  border-radius: 999px;
+  font-family: "Courier Prime", "Courier New", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.top-btn:hover {
+  background-color: #6b1b1b;
+  color: #fbf4e4;
+}
+
+/* Di layar HP, tombol agak dinaikkan biar nggak ketabrak mini music bar */
+@media (max-width: 600px) {
+  .page-wrapper {
+    padding: 0;
+  }
+  .bottom-nav {
+    bottom: 84px;
+    width: 90%;
+  }
+}
+
+.scrapbook-bg {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+}
+
+/* =========================================================
+   PENGATURAN LOKASI, UKURAN, & ROTASI TIAP LAYER
+   Ubah top, left, width, dan --rot di bawah ini sesuai pasnya!
+   ========================================================= */
+
+.layer-item {
+  position: absolute;
+  transform: rotate(var(--rot, 0deg));
+}
+.letter-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1.3cqw;
+  font-family: "Patrick Hand", cursive, sans-serif;
+  color: #1f1a18;
+  font-size: 1.3cqw; /* Ubah angka ini kalau huruf masih kebesaran/kekecilan */
+  line-height: 1.38;
+}
+
+/* 1A. Kertas Surat (gambarnya saja) */
+.paper-layer {
+  top: 17%;
+  left: 12%;
+  width: 90%;
+  z-index: 4;
+  filter:drop-shadow(0 10px 16px rgba(0, 0, 0, 0.3))
+}
+
+/* 1B. Teks Surat (atur posisi, lebar, & kemiringannya sendiri di sini) */
+.text-layer {
+  top: 23%;
+  left: 32%;
+  width: 48%;
+  --rot: 3deg;
+  z-index: 5; /* Di atas kertas (4), tetap di bawah polaroid/stiker & sobekan atas */
+}
+
+/* 2. Foto Polaroid */
+.photo-layer {
+  top: 35%;
+  left: 81%;
+  width: 24%;
+  --rot: -6deg;
+  z-index: 6;
+}
+/* Wadah posisi polaroid (biarkan top / left / z-index sesuai posisi lama) */
+.polaroid-item {
+  background: transparent;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  width: clamp(200px, 24vw, 320px); /* Ubah angka ini buat atur ukuran GIF */
+}
+
+.polaroid-gif {
+  width: 170%;
+  height: auto;
+  display: block;
+  user-select: none;
+  /* Pakai drop-shadow (bukan box-shadow) agar bayangan mengikuti bentuk miring bingkai */
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.38));
+}
+
+/* 3. Stiker Kamera */
+.camera-layer {
+  top: 29%;
+  left: 13%;
+  width: 17%;
+  --rot: -6deg;
+  z-index: 7;
+  cursor: pointer;
+}
+
+/* 4. Stiker Mail / Amplop */
+.mail-layer {
+  top: 71%;
+  left: 4%;
+  width: 31%;
+  --rot: -8deg;
+  z-index: 6;
+}
+
+/* 5. Stiker Water Hydrant */
+.hydrant-layer {
+  top: 66%;
+  left: 71%;
+  width: 18%;
+  --rot: 2deg;
+  z-index: 6;
+}
+
+/* 6. Sobekan Kertas Bagian Atas (Menimpa elemen di bawahnya dengan shadow) */
+.top-tear-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  z-index: 20;
+  pointer-events: none; /* Supaya tidak menghalangi klik/hover di bawahnya */
+  user-select: none;
+  /* Shadow biar desain di bawahnya kelihatan masuk/tertutup sobekan atas */
+  filter: drop-shadow(0 14px 16px rgba(25, 5, 5, 0.52));
+}
+
+/* =========================================================
+   STYLING KERTAS, TEKS, POLAROID, & STIKER
+   ========================================================= */
+
+.paper-img,
+.sticker-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+}
+
+.paper-img {
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.25));
+}
+
+.sticker-img {
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.3));
+}
+
+/* Teks ditaruh persis di atas gambar paper-letter.png */
+.letter-text {
+  position: absolute;
+  inset: 0;
+  /* Atur padding ini kalau teks kepanjangan atau mepet pinggir kertas */
+  padding: 15% 11% 12% 10%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5cqw;
+  font-family: "Patrick Hand", cursive, sans-serif;
+  color: #1f1a18;
+  font-size: 1.65cqw; /* Otomatis membesar/mengecil sesuai lebar scrapbook */
+  line-height: 1.42;
+}
+
+/* Animasi tiap paragraf saat di-scroll */
+.para {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.para.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.para-gap {
+  margin-top: 2cqw; /* Jarak agak lega sebelum "learning until i become fluent..." */
+}
+
+/* Bingkai Polaroid (hapus background & padding ini kalau photo kamu udah PNG polaroid) */
+.polaroid-frame {
+  background: #fdfbf7;
+  padding: 7% 7% 22% 7%;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.32);
+  border-radius: 2px;
+}
+
+.photo-img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  display: block;
+}
+
+/* =========================================================
+   ANIMASI REVEAL & INTERAKSI HOVER
+   ========================================================= */
+
+.anim-inner {
+  position: relative;
+  opacity: 0;
+  transform: translateY(28px) scale(0.92);
+  transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.anim-inner.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Animasi hover foto */
+.hover-photo {
+  transition: opacity 0.85s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hover-photo.is-visible:hover {
+  transform: scale(1.08) rotate(-4deg);
+}
+
+/* Animasi hover kamera */
+.hover-camera.is-visible:hover {
+  transform: scale(1.1) rotate(-8deg);
+}
+
+.hover-camera.is-visible:active {
+  transform: scale(0.95);
+}
+
+/* Animasi melayang pelan & hover amplop */
+.hover-mail.is-visible {
+  animation: gentleFloat 4.2s ease-in-out infinite;
+}
+
+.hover-mail.is-visible:hover {
+  animation-play-state: paused;
+  transform: translateY(-10px) rotate(5deg) scale(1.06);
+}
+
+/* Animasi goyang kecil pas hover water hydrant */
+.hover-hydrant.is-visible:hover {
+  animation: wiggle 0.55s ease-in-out;
+}
+
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg) scale(1.06); }
+  25% { transform: rotate(-6deg) scale(1.08); }
+  50% { transform: rotate(6deg) scale(1.08); }
+  75% { transform: rotate(-3deg) scale(1.06); }
+}
+
+
+.next-btn {
+  padding: 12px 34px;
+  background-color: #fbf4e4;
+  color: #6b1b1b;
+  border: 2.5px solid #fbf4e4;
+  border-radius: 999px;
+  font-family: "Courier Prime", "Courier New", monospace;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.next-btn:hover {
+  background-color: #a8423f;
+  border-color: #a8423f;
+  color: #ffffff;
+  transform: scale(1.05);
+}
+
+.prev-btn {
+  padding: 12px 24px;
+  background: rgba(251, 244, 228, 0.9);
+  backdrop-filter: blur(4px);
+  color: #6b1b1b;
+  border: 2px solid #6b1b1b;
+  border-radius: 999px;
+  font-family: "Courier Prime", "Courier New", monospace;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.prev-btn:hover {
+  background-color: #6b1b1b;
+  color: #fbf4e4;
+  transform: scale(1.05);
+}
+
+@media (max-width: 600px) {
+  .page-wrapper {
+    padding: 16px 8px 105px;
+  }
+  .scrapbook-canvas {
+    width: 100%;
+    border-radius: 4px;
+  }
+}
+/* =========================================================
+   TRANSISI MULUS PAGE 3 -> AMPLOP KE TENGAH -> SPIRAL BUNGA
+   ========================================================= */
+
+body.lock-scroll {
+  overflow: hidden;
+}
+
+.scrapbook-canvas {
+  transition: opacity 0.85s ease;
+}
+
+.scrapbook-canvas.is-faded-out {
+  opacity: 1;
+  pointer-events: none;
+}
+
+.scroll-progress-track {
+  transition: opacity 0.5s ease;
+}
+
+.scroll-progress-track.is-faded-out {
+  opacity: 0;
+}
+
+/* Sembunyikan stiker mail asli seketika saat amplop mulai terbang */
+.mail-layer.is-flying {
+  opacity: 0 !important;
+  transition: opacity 0.08s ease;
+}
+
+/* Overlay layar penuh */
+.mail-scene-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.mail-scene-overlay.is-visible {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Vignette lembut saat scrapbook memudar */
+/* Lapisan gelap di atas scrapbook (amplop & bunga tetap terang di depannya) */
+.mail-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    circle at center,
+    rgba(20, 5, 5, 0.55) 0%,
+    rgba(10, 2, 2, 0.85) 100%
+  );
+  backdrop-filter: blur(2px); /* Hapus baris ini kalau mau scrapbook-nya tetap tajam tanpa blur */
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  pointer-events: none;
+}
+
+.mail-scene-overlay.is-centered .mail-backdrop {
+  opacity: 1;
+}
+
+/* Amplop yang meluncur ke tengah */
+.envelope-stage {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: min(72vw, 330px, 42vh);
+  z-index: 152;
+  user-select: none;
+  pointer-events: none;
+  filter: drop-shadow(0 20px 32px rgba(24, 4, 4, 0.48));
+  transform: translate(-50%, -50%) rotate(0deg) scale(1);
+  transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.envelope-stage.no-transition {
+  transition: none !important;
+}
+
+/* Denyutan kecil tepat saat bunga mulai menyembur keluar */
+.envelope-stage.is-blooming {
+  transform: translate(-50%, -50%) rotate(0deg) scale(1.06);
+  transition: transform 0.35s ease-out;
+}
+
+.envelope-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* =========================================================
+   EFEK SPIRAL BUNGA MENUTUP LAYAR
+   ========================================================= */
+.flower-burst-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 155;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Pusaran pelan seluruh hamparan bunga biar terasa hidup seperti di video */
+.flower-vortex {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: rotate(0deg);
+}
+
+.flower-vortex.is-spinning {
+  animation: vortexSpin 4.6s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+}
+
+@keyframes vortexSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(22deg); }
+}
+
+.flower-item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--size);
+  height: auto;
+  user-select: none;
+  pointer-events: none;
+  opacity: 0;
+  transform:
+    translate(-50%, -40%)
+    translate(var(--start-x), var(--start-y))
+    rotate(var(--start-rot))
+    scale(0.05);
+  transition:
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.42s ease-out;
+  will-change: transform, opacity;
+}
+
+.flower-item.is-bloomed {
+  opacity: 1;
+  transform:
+    translate(-50%, -50%)
+    translate(var(--end-x), var(--end-y))
+    rotate(var(--end-rot))
+    scale(1);
+}
